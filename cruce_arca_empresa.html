@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cruce ARCA / EMPRESA</title>
+<style>
+  :root{
+    --bg:#0B1420;
+    --panel:#101E30;
+    --panel-2:#152337;
+    --line:rgba(255,255,255,0.08);
+    --ink:#E7EDF3;
+    --muted:#84A0BA;
+    --muted-2:#5B7690;
+    --teal:#2FD9AE;
+    --teal-dim:rgba(47,217,174,0.14);
+    --amber:#F0B94A;
+    --amber-dim:rgba(240,185,74,0.14);
+    --red:#FF6B6F;
+    --red-dim:rgba(255,107,111,0.14);
+    --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  body{
+    background-image:
+      linear-gradient(var(--bg),var(--bg)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 28px);
+  }
+  #app{max-width:1180px;margin:0 auto;padding:28px 24px 60px;}
+
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .seal{
+    width:46px;height:46px;border-radius:50%;
+    border:1.5px solid var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:18px;color:var(--teal);
+    transform:rotate(-8deg);flex-shrink:0;
+    box-shadow:0 0 0 3px rgba(47,217,174,0.08);
+  }
+  h1{font-family:var(--serif);font-weight:400;font-size:27px;margin:0;letter-spacing:0.2px;}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px;}
+  .meta-right{text-align:right;color:var(--muted-2);font-size:11.5px;font-family:var(--mono);line-height:1.6;}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:20px;}
+
+  .drop{
+    border:1.5px dashed var(--line);
+    border-radius:10px;
+    padding:36px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.drag{border-color:var(--teal);background:rgba(47,217,174,0.05);}
+  .drop-icon{font-family:var(--serif);font-size:30px;color:var(--muted-2);margin-bottom:8px;}
+  .drop b{color:var(--ink);}
+  .drop .hint{color:var(--muted-2);font-size:12px;margin-top:6px;}
+  input[type=file]{display:none;}
+
+  .filename-tag{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-family:var(--mono);font-size:12.5px;color:var(--teal);margin-top:14px;}
+
+  .progress-wrap{display:none;margin-top:16px;}
+  .progress-wrap.show{display:block;}
+  .progress-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-family:var(--mono);}
+  .progress-bar{height:4px;background:var(--panel-2);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;width:0%;background:var(--teal);transition:width .2s;}
+
+  .error-box{display:none;background:var(--red-dim);border:1px solid var(--red);color:#ffdcdd;border-radius:8px;padding:14px 16px;font-size:13px;margin-top:14px;}
+  .error-box.show{display:block;}
+
+  #results{display:none;}
+  #results.show{display:block;}
+
+  .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;}
+  .card .n{font-family:var(--mono);font-size:22px;font-weight:600;}
+  .card .l{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.3px;text-transform:uppercase;}
+  .card.ok .n{color:var(--teal);}
+  .card.warn .n{color:var(--amber);}
+  .card.bad .n{color:var(--red);}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .tabs{display:flex;gap:6px;background:var(--panel-2);padding:4px;border-radius:8px;}
+  .tab{padding:7px 14px;border-radius:6px;font-size:12.5px;cursor:pointer;color:var(--muted);user-select:none;white-space:nowrap;}
+  .tab.active{background:var(--teal);color:#06251d;font-weight:600;}
+  .search{flex:1;min-width:180px;}
+  .search input{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+    padding:9px 12px;color:var(--ink);font-size:13px;font-family:var(--sans);
+  }
+  .search input:focus{outline:none;border-color:var(--teal);}
+  select.viewsel{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 10px;font-size:12.5px;}
+  .btn{
+    background:var(--teal);color:#06251d;border:none;border-radius:8px;padding:9px 16px;
+    font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn.secondary{background:transparent;border:1px solid var(--line);color:var(--ink);}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  thead th{
+    text-align:left;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;
+    padding:9px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);
+  }
+  tbody td{padding:9px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);vertical-align:top;}
+  tbody tr:hover{background:rgba(255,255,255,0.02);}
+  td.num{text-align:right;}
+  td.obs{font-family:var(--sans);color:var(--muted);font-size:12px;}
+  .src-tag{font-family:var(--sans);font-size:10.5px;padding:2px 7px;border-radius:4px;font-weight:600;}
+  .src-tag.ARCA{background:rgba(47,217,174,0.12);color:var(--teal);}
+  .src-tag.EMPRESA{background:rgba(240,185,74,0.12);color:var(--amber);}
+
+  .stamp{
+    display:inline-block;font-family:var(--serif);font-size:11px;font-weight:600;letter-spacing:.5px;
+    padding:3px 9px;border-radius:4px;border:1.2px solid transparent;transform:rotate(-2deg);
+  }
+  .stamp.OK{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);}
+  .stamp.DIF{border-color:var(--amber);color:var(--amber);background:var(--amber-dim);}
+  .stamp.NOFOUND{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+  .stamp.DUP{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+
+  .table-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px;}
+
+  .pager{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:12px;}
+  .pager .btns{display:flex;gap:6px;}
+  .pager button{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px;}
+  .pager button:disabled{opacity:.35;cursor:default;}
+
+  .footnote{color:var(--muted-2);font-size:11.5px;margin-top:16px;line-height:1.6;}
+  .footnote code{color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="top">
+    <div class="brand">
+      <div class="seal">A</div>
+      <div>
+        <h1>Cruce ARCA &nbsp;/&nbsp; EMPRESA</h1>
+        <div class="sub">Conciliación de comprobantes de venta contra el padrón de ARCA</div>
+      </div>
+    </div>
+    <div class="meta-right" id="metaRight">clave de cruce: COMP AUD · PV · DESDE<br>tolerancia de importe: ± $0.10</div>
+  </div>
+
+  <div class="panel">
+    <div class="drop" id="drop">
+      <div class="drop-icon">☰</div>
+      <div><b>Arrastrá el archivo</b> o hacé clic para elegirlo</div>
+      <div class="hint">.xlsx / .xlsm con hojas "ARCA" y "EMPRESA" &mdash; se procesa en tu navegador, no se sube a ningún servidor</div>
+      <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls">
+    </div>
+    <div id="fileTag"></div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label" id="progressLabel">Leyendo archivo…</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div id="results">
+
+    <div class="cards" id="cards"></div>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-filter="all">Todos</div>
+        <div class="tab" data-filter="problems">Con diferencias</div>
+        <div class="tab" data-filter="OK">OK</div>
+        <div class="tab" data-filter="DIF">Dif. importe</div>
+        <div class="tab" data-filter="NOFOUND">No encontrados</div>
+        <div class="tab" data-filter="DUP">Duplicados</div>
+      </div>
+      <select class="viewsel" id="sheetSel">
+        <option value="ALL">Ambas hojas</option>
+        <option value="ARCA">Solo ARCA</option>
+        <option value="EMPRESA">Solo EMPRESA</option>
+      </select>
+      <div class="search"><input type="text" id="searchBox" placeholder="Buscar por cliente, CUIT, número de comprobante…"></div>
+      <button class="btn secondary" id="exportBtn">Descargar Excel con resultado</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hoja</th>
+            <th>Comp</th>
+            <th>PV</th>
+            <th>Desde</th>
+            <th>Cliente</th>
+            <th style="text-align:right">Ventas AUD</th>
+            <th>Estado</th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <div id="pagerInfo"></div>
+      <div class="btns">
+        <button id="prevBtn">&larr; Anterior</button>
+        <button id="nextBtn">Siguiente &rarr;</button>
+      </div>
+    </div>
+
+    <div class="footnote">
+      El cruce identifica cada comprobante por <code>COMP AUD + PV + DESDE</code> (se agregó PV a lo pedido porque el mismo número de "DESDE" se repite en distintos puntos de venta, y sin PV se generan cruces falsos). Los importes de <code>VENTAS AUD</code> se comparan con una tolerancia de <code>±$0.10</code> por redondeo. Nada del archivo se envía a un servidor: todo el procesamiento ocurre en tu navegador.
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+
+  var TOLERANCE = 0.10;
+
+  var els = {
+    drop: document.getElementById('drop'),
+    fileInput: document.getElementById('fileInput'),
+    fileTag: document.getElementById('fileTag'),
+    progressWrap: document.getElementById('progressWrap'),
+    progressLabel: document.getElementById('progressLabel'),
+    progressFill: document.getElementById('progressFill'),
+    errorBox: document.getElementById('errorBox'),
+    results: document.getElementById('results'),
+    cards: document.getElementById('cards'),
+    tabs: document.getElementById('tabs'),
+    sheetSel: document.getElementById('sheetSel'),
+    searchBox: document.getElementById('searchBox'),
+    exportBtn: document.getElementById('exportBtn'),
+    tbody: document.getElementById('tbody'),
+    pagerInfo: document.getElementById('pagerInfo'),
+    prevBtn: document.getElementById('prevBtn'),
+    nextBtn: document.getElementById('nextBtn')
+  };
+
+  var state = {
+    combined: [],
+    filtered: [],
+    filter: 'all',
+    sheetView: 'ALL',
+    search: '',
+    page: 0,
+    pageSize: 60,
+    arcaExport: null,
+    empresaExport: null,
+    fileNameBase: 'resultado'
+  };
+
+  function stripAccents(s){
+    return (s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  }
+  function normHeader(s){
+    return stripAccents(s).trim().toUpperCase().replace(/\s+/g,' ');
+  }
+  function toIntKey(v){
+    if(v===null||v===undefined||v==='') return null;
+    var n = parseInt(String(v).replace(/[^0-9-]/g,''),10);
+    return isNaN(n) ? String(v).trim().toUpperCase() : n;
+  }
+  function toNum(v){
+    if(v===null||v===undefined||v==='') return null;
+    if(typeof v === 'number') return v;
+    var direct = parseFloat(v);
+    if(!isNaN(direct)) return direct;
+    var n = parseFloat(String(v).replace(/\./g,'').replace(',','.'));
+    return isNaN(n) ? null : n;
+  }
+  function fmtMoney(n){
+    if(n===null||n===undefined) return '';
+    return n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function findSheetName(wb, target){
+    var names = wb.SheetNames;
+    for(var i=0;i<names.length;i++){
+      if(normHeader(names[i]) === target) return names[i];
+    }
+    for(var i=0;i<names.length;i++){
+      if(normHeader(names[i]).indexOf(target) === 0) return names[i];
+    }
+    return null;
+  }
+  function findCol(headerRow, wanted){
+    for(var i=0;i<headerRow.length;i++){
+      if(normHeader(headerRow[i]) === wanted) return i;
+    }
+    return -1;
+  }
+
+  function readSheet(wb, sheetName){
+    var ws = wb.Sheets[sheetName];
+    var aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+    if(!aoa.length) throw new Error('La hoja "'+sheetName+'" está vacía.');
+    var headers = aoa[0];
+    var cols = {
+      compAud: findCol(headers,'COMP AUD'),
+      pv: findCol(headers,'PV'),
+      desde: findCol(headers,'DESDE'),
+      ventas: findCol(headers,'VENTAS AUD'),
+      cliente: findCol(headers,'CLIENTE'),
+      cuit: findCol(headers,'CUIT')
+    };
+    var missing = [];
+    if(cols.compAud<0) missing.push('COMP AUD');
+    if(cols.desde<0) missing.push('DESDE');
+    if(cols.ventas<0) missing.push('VENTAS AUD');
+    if(missing.length) throw new Error('En la hoja "'+sheetName+'" no encontré la(s) columna(s): '+missing.join(', ')+'.');
+
+    var rows = [];
+    for(var r=1;r<aoa.length;r++){
+      var raw = aoa[r];
+      if(!raw || raw.every(function(c){return c===null||c==='';})) continue;
+      var compAud = raw[cols.compAud];
+      if(compAud===null||compAud==='') continue;
+      var pvVal = cols.pv>=0 ? raw[cols.pv] : null;
+      var desdeVal = raw[cols.desde];
+      var ventasVal = toNum(raw[cols.ventas]);
+      var keyParts = [stripAccents(String(compAud)).trim().toUpperCase()];
+      if(cols.pv>=0) keyParts.push(String(toIntKey(pvVal)));
+      keyParts.push(String(toIntKey(desdeVal)));
+      rows.push({
+        excelRow: r+1,
+        raw: raw,
+        compAud: compAud,
+        pv: pvVal,
+        desde: desdeVal,
+        ventas: ventasVal,
+        cliente: cols.cliente>=0 ? raw[cols.cliente] : '',
+        cuit: cols.cuit>=0 ? raw[cols.cuit] : '',
+        key: keyParts.join('|')
+      });
+    }
+    return {headers:headers, cols:cols, rows:rows, hasPV: cols.pv>=0};
+  }
+
+  function runMatch(arcaData, empData){
+    function tagDup(rows){
+      var counts = {};
+      rows.forEach(function(row){ counts[row.key] = (counts[row.key]||0)+1; });
+      rows.forEach(function(row){ row.dupInSide = counts[row.key] > 1; });
+    }
+    tagDup(arcaData.rows);
+    tagDup(empData.rows);
+
+    var empQueue = {};
+    empData.rows.forEach(function(row){
+      row._consumed = false;
+      if(!empQueue[row.key]) empQueue[row.key] = [];
+      empQueue[row.key].push(row);
+    });
+
+    var combined = [];
+
+    arcaData.rows.forEach(function(aRow){
+      var q = empQueue[aRow.key];
+      var partner = null;
+      if(q){
+        for(var i=0;i<q.length;i++){
+          if(!q[i]._consumed){ partner = q[i]; break; }
+        }
+      }
+      var status, obs;
+      if(!partner){
+        if(aRow.dupInSide){
+          status = 'DUP';
+          obs = 'Comprobante duplicado en ARCA: hay más de un registro con el mismo COMP AUD/PV/DESDE y no hay suficientes contrapartes en EMPRESA.';
+        } else {
+          status = 'NOFOUND';
+          obs = 'No se encontró este comprobante en la hoja EMPRESA.';
+        }
+      } else {
+        partner._consumed = true;
+        if(aRow.ventas===null || partner.ventas===null){
+          status = 'DIF';
+          obs = 'No se puede comparar: falta el importe de VENTAS AUD en ' + (aRow.ventas===null?'ARCA':'EMPRESA') + '.';
+        } else {
+          var diff = Math.abs(aRow.ventas - partner.ventas);
+          if(diff <= TOLERANCE){
+            status = 'OK';
+            obs = '';
+          } else {
+            status = 'DIF';
+            obs = 'Diferencia de importe: ARCA $'+fmtMoney(aRow.ventas)+' vs EMPRESA $'+fmtMoney(partner.ventas)+' (dif. $'+fmtMoney(diff)+').';
+          }
+        }
+      }
+      aRow.status = status;
+      aRow.obs = obs;
+      combined.push(toDisplayRow(aRow,'ARCA'));
+    });
+
+    empData.rows.forEach(function(eRow){
+      if(eRow._consumed) return;
+      var status, obs;
+      if(eRow.dupInSide){
+        status = 'DUP';
+        obs = 'Comprobante duplicado en EMPRESA: hay más de un registro con el mismo COMP AUD/PV/DESDE y no hay suficientes contrapartes en ARCA.';
+      } else {
+        status = 'NOFOUND';
+        obs = 'No se encontró este comprobante en la hoja ARCA.';
+      }
+      eRow.status = status;
+      eRow.obs = obs;
+      combined.push(toDisplayRow(eRow,'EMPRESA'));
+    });
+
+    return combined;
+  }
+
+  function toDisplayRow(row, sheet){
+    return {
+      sheet: sheet,
+      compAud: row.compAud,
+      pv: row.pv,
+      desde: row.desde,
+      cliente: row.cliente,
+      ventas: row.ventas,
+      status: row.status,
+      obs: row.obs,
+      excelRow: row.excelRow
+    };
+  }
+
+  var STATUS_LABEL = {OK:'OK', DIF:'DIF. IMPORTE', NOFOUND:'NO ENCONTRADO', DUP:'DUPLICADO'};
+
+  function buildExportWorkbook(arcaData, empData){
+    var wb = XLSX.utils.book_new();
+
+    function extendedAOA(data){
+      var headers = data.headers.slice();
+      headers.push('MATCH');
+      headers.push('OBSERVACIONES');
+      var aoa = [headers];
+      data.rows.forEach(function(row){
+        var line = row.raw.slice();
+        line.push(STATUS_LABEL[row.status] || '');
+        line.push(row.obs || '');
+        aoa.push(line);
+      });
+      return aoa;
+    }
+
+    var arcaSheet = XLSX.utils.aoa_to_sheet(extendedAOA(arcaData));
+    var empSheet = XLSX.utils.aoa_to_sheet(extendedAOA(empData));
+    XLSX.utils.book_append_sheet(wb, arcaSheet, 'ARCA');
+    XLSX.utils.book_append_sheet(wb, empSheet, 'EMPRESA');
+
+    var problemHeaders = ['HOJA','COMP AUD','PV','DESDE','CLIENTE','VENTAS AUD','MATCH','OBSERVACIONES'];
+    var problemAOA = [problemHeaders];
+    [arcaData.rows, empData.rows].forEach(function(rows, idx){
+      var sheetName = idx===0 ? 'ARCA' : 'EMPRESA';
+      rows.forEach(function(row){
+        if(row.status === 'OK') return;
+        problemAOA.push([sheetName, row.compAud, row.pv, row.desde, row.cliente, row.ventas, STATUS_LABEL[row.status], row.obs]);
+      });
+    });
+    var problemSheet = XLSX.utils.aoa_to_sheet(problemAOA);
+    XLSX.utils.book_append_sheet(wb, problemSheet, 'NO_CRUZARON');
+
+    return wb;
+  }
+
+  function renderCards(combined){
+    var ok=0, dif=0, nofound=0, dup=0, arcaCount=0, empCount=0;
+    combined.forEach(function(r){
+      if(r.sheet==='ARCA') arcaCount++; else empCount++;
+      if(r.status==='OK') ok++;
+      else if(r.status==='DIF') dif++;
+      else if(r.status==='NOFOUND') nofound++;
+      else if(r.status==='DUP') dup++;
+    });
+    els.cards.innerHTML =
+      card(arcaCount,'Filas ARCA','') +
+      card(empCount,'Filas EMPRESA','') +
+      card(ok,'Coinciden OK','ok') +
+      card(dif,'Diferencia importe','warn') +
+      card(nofound,'No encontrados','bad') +
+      card(dup,'Duplicados','bad');
+  }
+  function card(n,label,cls){
+    return '<div class="card '+cls+'"><div class="n">'+n.toLocaleString('es-AR')+'</div><div class="l">'+label+'</div></div>';
+  }
+
+  function applyFilters(){
+    var f = state.filter;
+    var sv = state.sheetView;
+    var s = state.search.trim().toLowerCase();
+    state.filtered = state.combined.filter(function(r){
+      if(sv!=='ALL' && r.sheet!==sv) return false;
+      if(f==='problems' && r.status==='OK') return false;
+      if(f!=='all' && f!=='problems' && r.status!==f) return false;
+      if(s){
+        var hay = (String(r.cliente||'')+' '+String(r.compAud||'')+' '+String(r.pv||'')+' '+String(r.desde||'')).toLowerCase();
+        if(hay.indexOf(s)===-1) return false;
+      }
+      return true;
+    });
+    state.page = 0;
+    renderTable();
+  }
+
+  function renderTable(){
+    var start = state.page * state.pageSize;
+    var pageRows = state.filtered.slice(start, start+state.pageSize);
+    var html = '';
+    pageRows.forEach(function(r){
+      html += '<tr>'+
+        '<td><span class="src-tag '+r.sheet+'">'+r.sheet+'</span></td>'+
+        '<td>'+esc(r.compAud)+'</td>'+
+        '<td>'+esc(r.pv)+'</td>'+
+        '<td>'+esc(r.desde)+'</td>'+
+        '<td style="font-family:var(--sans);">'+esc(r.cliente)+'</td>'+
+        '<td class="num">'+ (r.ventas===null?'—':fmtMoney(r.ventas)) +'</td>'+
+        '<td><span class="stamp '+r.status+'">'+STATUS_LABEL[r.status]+'</span></td>'+
+        '<td class="obs">'+esc(r.obs)+'</td>'+
+        '</tr>';
+    });
+    if(!pageRows.length){
+      html = '<tr><td colspan="8" style="text-align:center;color:var(--muted-2);padding:30px;font-family:var(--sans);">Sin resultados para este filtro.</td></tr>';
+    }
+    els.tbody.innerHTML = html;
+
+    var totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
+    var curPage = state.page+1;
+    els.pagerInfo.textContent = state.filtered.length.toLocaleString('es-AR') + ' filas · página '+curPage+' de '+totalPages;
+    els.prevBtn.disabled = state.page<=0;
+    els.nextBtn.disabled = curPage>=totalPages;
+  }
+  function esc(v){
+    if(v===null||v===undefined) return '';
+    var d = document.createElement('div');
+    d.textContent = String(v);
+    return d.innerHTML;
+  }
+
+  els.tabs.addEventListener('click', function(e){
+    var t = e.target.closest('.tab');
+    if(!t) return;
+    els.tabs.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');
+    state.filter = t.getAttribute('data-filter');
+    applyFilters();
+  });
+  els.sheetSel.addEventListener('change', function(){
+    state.sheetView = els.sheetSel.value;
+    applyFilters();
+  });
+  els.searchBox.addEventListener('input', function(){
+    state.search = els.searchBox.value;
+    applyFilters();
+  });
+  els.prevBtn.addEventListener('click', function(){ if(state.page>0){state.page--; renderTable();} });
+  els.nextBtn.addEventListener('click', function(){
+    var totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
+    if(state.page+1<totalPages){state.page++; renderTable();}
+  });
+  els.exportBtn.addEventListener('click', function(){
+    if(!state.arcaExport || !state.empresaExport) return;
+    var wb = buildExportWorkbook(state.arcaExport, state.empresaExport);
+    XLSX.writeFile(wb, state.fileNameBase + '_CRUCE.xlsx');
+  });
+
+  els.drop.addEventListener('click', function(){ els.fileInput.click(); });
+  els.drop.addEventListener('dragover', function(e){ e.preventDefault(); els.drop.classList.add('drag'); });
+  els.drop.addEventListener('dragleave', function(){ els.drop.classList.remove('drag'); });
+  els.drop.addEventListener('drop', function(e){
+    e.preventDefault();
+    els.drop.classList.remove('drag');
+    if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  els.fileInput.addEventListener('change', function(){
+    if(els.fileInput.files.length) handleFile(els.fileInput.files[0]);
+  });
+
+  function showError(msg){
+    els.errorBox.textContent = msg;
+    els.errorBox.classList.add('show');
+  }
+  function clearError(){
+    els.errorBox.classList.remove('show');
+  }
+  function setProgress(pct, label){
+    els.progressWrap.classList.add('show');
+    els.progressFill.style.width = pct+'%';
+    if(label) els.progressLabel.textContent = label;
+  }
+  function hideProgress(){
+    els.progressWrap.classList.remove('show');
+  }
+
+  function handleFile(file){
+    clearError();
+    els.results.classList.remove('show');
+    state.fileNameBase = file.name.replace(/\.[^.]+$/,'');
+    els.fileTag.innerHTML = '<span class="filename-tag">📄 '+esc(file.name)+'</span>';
+    setProgress(15,'Leyendo archivo…');
+
+    var reader = new FileReader();
+    reader.onerror = function(){ hideProgress(); showError('No pude leer el archivo. Probá de nuevo.'); };
+    reader.onload = function(e){
+      setTimeout(function(){
+        try{
+          setProgress(40,'Interpretando planillas…');
+          var data = new Uint8Array(e.target.result);
+          var wb = XLSX.read(data, {type:'array', cellDates:false});
+
+          var arcaName = findSheetName(wb, 'ARCA');
+          var empName = findSheetName(wb, 'EMPRESA');
+          if(!arcaName) throw new Error('No encontré una hoja llamada "ARCA" en el archivo.');
+          if(!empName) throw new Error('No encontré una hoja llamada "EMPRESA" en el archivo.');
+
+          setProgress(60,'Leyendo hoja ARCA…');
+          var arcaData = readSheet(wb, arcaName);
+          setProgress(75,'Leyendo hoja EMPRESA…');
+          var empData = readSheet(wb, empName);
+
+          setProgress(90,'Cruzando comprobantes…');
+          var combined = runMatch(arcaData, empData);
+
+          state.combined = combined;
+          state.arcaExport = arcaData;
+          state.empresaExport = empData;
+
+          setProgress(100,'Listo');
+          setTimeout(hideProgress, 300);
+
+          renderCards(combined);
+          applyFilters();
+          els.results.classList.add('show');
+        }catch(err){
+          hideProgress();
+          showError(err.message || 'Ocurrió un error al procesar el archivo.');
+        }
+      }, 30);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+})();
+</script>
+</body>
+</html>
