@@ -1,0 +1,60 @@
+{
+  "arca": {
+    "tramos": [
+      {
+        "desde": "2025-03-01",
+        "hasta": "2025-06-30",
+        "tasa": 0.04,
+        "norma": "Res. MEcon 199/2025"
+      },
+      {
+        "desde": "2025-07-01",
+        "hasta": "",
+        "tasa": 0.0275,
+        "norma": "Res. MEcon 823/2025"
+      }
+    ]
+  },
+  "iibb": {
+    "tramos": [
+      {
+        "jur": "ARBA",
+        "desde": "2025-07-01",
+        "hasta": "2025-12-31",
+        "tasa": 0.066,
+        "norma": "RN ARBA 17/2025"
+      },
+      {
+        "jur": "ARBA",
+        "desde": "2026-01-01",
+        "hasta": "",
+        "tasa": 0.03,
+        "norma": "RN ARBA 33/2025"
+      },
+      {
+        "jur": "CABA",
+        "desde": "2026-01-01",
+        "hasta": "2026-06-30",
+        "tasa": 0.03686667,
+        "norma": "AGIP 1er sem. 2026"
+      },
+      {
+        "jur": "CABA",
+        "desde": "2026-07-01",
+        "hasta": "2026-12-31",
+        "tasa": 0.02577333,
+        "norma": "AGIP 2do sem. 2026"
+      }
+    ]
+  },
+  "estado": {
+    "ultimaRevision": "2026-11-19",
+    "revisadoPor": "Claude (revisión manual inicial)",
+    "nota": "Tasas mensuales en tanto por uno (0.0275 = 2,75 % mensual). Tramo con hasta vacío = vigente.",
+    "fuentes": [
+      "Res. MEcon 823/2025 (ARCA 2,75 % desde 01/07/2025)",
+      "RN ARBA 33/2025 (3 % desde 01/01/2026)",
+      "Res. 4323/MHFGC/22 art. 12 (CABA, semestral)"
+    ]
+  }
+}
