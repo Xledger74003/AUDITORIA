@@ -48,13 +48,15 @@
     ]
   },
   "estado": {
-    "ultimaRevision": "2026-11-19",
-    "revisadoPor": "Claude (revisión manual inicial)",
-    "nota": "Tasas mensuales en tanto por uno (0.0275 = 2,75 % mensual). Tramo con hasta vacío = vigente.",
+    "ultimaRevision": "2026-12-01",
+    "revisadoPor": "Claude (tarea mensual)",
+    "nota": "Sin cambios de norma. Vigentes: ARCA 2,75 % (Res. MEcon 823/2025), ARBA 3 % (RN 33/2025), CABA 2,577333 % (2do sem. 2026, hasta 31/12/2026). Tramo CABA 1er sem. 2027 aún no publicado: cargar en enero 2027.",
     "fuentes": [
-      "Res. MEcon 823/2025 (ARCA 2,75 % desde 01/07/2025)",
-      "RN ARBA 33/2025 (3 % desde 01/01/2026)",
-      "Res. 4323/MHFGC/22 art. 12 (CABA, semestral)"
+      "Res. MEcon 823/2025 – https://www.boletinoficial.gob.ar/detalleAviso/primera/327432/20250625",
+      "RN ARBA 33/2025 – https://normas.gba.gob.ar/ar-b/resolucion/2025/33/555441",
+      "Res. 4323/MHFGC/22 art. 12 (CABA) – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2026/",
+      "https://siap.blogdelcontador.com.ar/categoria_normativa/tasas-de-interes/",
+      "https://www.fiscal.com.ar/herramientas/intereses-arca"
     ]
   }
 }
