@@ -33,6 +33,13 @@
       },
       {
         "jur": "CABA",
+        "desde": "2025-07-01",
+        "hasta": "2025-12-31",
+        "tasa": 0.02778,
+        "norma": "AGIP 2do sem. 2025 (Res. 4323/MHFGC/22 art. 12)"
+      },
+      {
+        "jur": "CABA",
         "desde": "2026-01-01",
         "hasta": "2026-06-30",
         "tasa": 0.03686667,
@@ -48,15 +55,16 @@
     ]
   },
   "estado": {
-    "ultimaRevision": "2026-12-01",
-    "revisadoPor": "Claude (tarea mensual)",
-    "nota": "Sin cambios de norma. Vigentes: ARCA 2,75 % (Res. MEcon 823/2025), ARBA 3 % (RN 33/2025), CABA 2,577333 % (2do sem. 2026, hasta 31/12/2026). Tramo CABA 1er sem. 2027 aún no publicado: cargar en enero 2027.",
+    "ultimaRevision": "2026-12-13",
+    "revisadoPor": "Claude (pedido del usuario)",
+    "nota": "Agregado tramo CABA 2do sem. 2025 (2,778 %). CABA 1er sem. 2025 no encontrado publicado: falta. Sin cambios de norma en ARCA/ARBA. CABA 1er sem. 2027 aún no publicado.",
     "fuentes": [
       "Res. MEcon 823/2025 – https://www.boletinoficial.gob.ar/detalleAviso/primera/327432/20250625",
       "RN ARBA 33/2025 – https://normas.gba.gob.ar/ar-b/resolucion/2025/33/555441",
       "Res. 4323/MHFGC/22 art. 12 (CABA) – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2026/",
       "https://siap.blogdelcontador.com.ar/categoria_normativa/tasas-de-interes/",
-      "https://www.fiscal.com.ar/herramientas/intereses-arca"
+      "https://www.fiscal.com.ar/herramientas/intereses-arca",
+      "CABA 2do sem. 2025 – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2025/"
     ]
   }
 }
