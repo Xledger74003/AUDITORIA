@@ -56,15 +56,16 @@
   },
   "estado": {
     "ultimaRevision": "2026-12-13",
-    "revisadoPor": "Claude (pedido del usuario)",
-    "nota": "Agregado tramo CABA 2do sem. 2025 (2,778 %). CABA 1er sem. 2025 no encontrado publicado: falta. Sin cambios de norma en ARCA/ARBA. CABA 1er sem. 2027 aún no publicado.",
+    "revisadoPor": "Claude (tarea mensual)",
+    "nota": "Sin cambios de norma (ARCA 2,75 %, ARBA 3 %, CABA 2do sem. 2026 2,577333 %). CABA 1er sem. 2027 aún no publicado: cargar en enero. CABA 1er sem. 2025 sigue faltando.",
     "fuentes": [
       "Res. MEcon 823/2025 – https://www.boletinoficial.gob.ar/detalleAviso/primera/327432/20250625",
       "RN ARBA 33/2025 – https://normas.gba.gob.ar/ar-b/resolucion/2025/33/555441",
       "Res. 4323/MHFGC/22 art. 12 (CABA) – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2026/",
       "https://siap.blogdelcontador.com.ar/categoria_normativa/tasas-de-interes/",
       "https://www.fiscal.com.ar/herramientas/intereses-arca",
-      "CABA 2do sem. 2025 – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2025/"
+      "CABA 2do sem. 2025 – https://contadoresenred.com/tasa-de-interes-resarcitorio-y-punitorio-en-caba-para-el-segundo-semestre-de-2025/",
+      "KPMG Novedades dic. 2026 – https://kpmg.com/ar/es/tendencias/novedades-tax/2026/12/novedades-de-impuestos-y-legales0.html"
     ]
   }
 }
